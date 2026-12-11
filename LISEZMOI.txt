@@ -1,0 +1,3 @@
+Demandes des clubs : page installable sur telephone, avec notifications.
+Depot PUBLIC : ne jamais y ecrire de code d'acces, de cle secrete ni de nom.
+A chaque envoi, augmenter ?v= de app.js et app.css dans index.html.

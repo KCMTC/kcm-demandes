@@ -1,0 +1,28 @@
+:root { color-scheme: light dark; --fond: #f1f4f3; --carte: #fff; --texte: #1d2522; --doux: #5f6b66; --trait: #d9e0dd; --vert: #0f6b3e; --rouge: #c62828; --accent: #0f6b3e; }
+@media (prefers-color-scheme: dark) { :root { --fond: #121715; --carte: #1d2421; --texte: #e8eeeb; --doux: #9daaa4; --trait: #35403b; --rouge: #ff8a80; --accent: #6fd3a0; } }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 16px/1.45 system-ui, Roboto, sans-serif; }
+header { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--vert); color: #fff; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; min-height: 56px; }
+header h1 { font-size: 19px; margin: 0; }
+header button { background: transparent; color: #fff; border-color: #ffffff88; }
+main { max-width: 640px; margin: 0 auto; padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); }
+h2 { font-size: 16px; margin: 22px 0 10px; }
+button, .bouton { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border: 1px solid var(--trait); border-radius: 8px; background: var(--carte); color: var(--texte); font: 600 15px system-ui, Roboto, sans-serif; text-decoration: none; cursor: pointer; }
+button:disabled { opacity: .55; }
+.principal { background: var(--vert); border-color: var(--vert); color: #fff; }
+.carte { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 14px; margin-bottom: 12px; overflow-wrap: anywhere; }
+.ligne { display: flex; justify-content: space-between; gap: 12px; color: var(--doux); font-size: 14px; }
+.club { font-weight: 700; color: var(--accent); }
+.adherent { font-size: 18px; font-weight: 700; margin-top: 6px; }
+.message { margin: 4px 0 12px; white-space: pre-wrap; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions > * { flex: 1 1 140px; }
+.vide, .aide { color: var(--doux); }
+.erreur { color: var(--rouge); margin: 8px 0; } .erreur:empty { display: none; }
+form { display: grid; gap: 8px; margin-top: 24px; }
+label { font-weight: 600; margin-top: 8px; }
+input { font: inherit; padding: 11px 12px; min-height: 48px; border: 1px solid var(--trait); border-radius: 8px; background: var(--carte); color: var(--texte); width: 100%; }
+form button { margin-top: 12px; }
+footer { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 8px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
