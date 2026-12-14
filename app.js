@@ -60,6 +60,25 @@
     }
 
     // ------------------------------------------------------------- demandes
+    // Copie du lien de la fiche (pour l'ouvrir dans un autre navigateur, ou l'envoyer).
+    async function copierTexte(t) {
+        try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* ancienne méthode */ }
+        const zone = el('textarea', { value: t, readOnly: true });
+        zone.style.cssText = 'position:fixed;opacity:0';
+        document.body.append(zone);
+        zone.select();
+        const ok = document.execCommand('copy');
+        zone.remove();
+        return ok;
+    }
+    function copierLien(lien) {
+        return bouton('Copier le lien', '', async (b) => {
+            b.textContent = await copierTexte(lien) ? 'Lien copié ✓' : 'Copie impossible';
+            await new Promise((r) => setTimeout(r, 2000));
+            b.textContent = 'Copier le lien';
+        });
+    }
+
     // Tout le monde peut supprimer une demande, quel qu'en soit l'auteur.
     function supprimer(d) {
         return bouton('Supprimer', 'supprimer', async () => {
@@ -89,7 +108,8 @@
     function carte(d, type) {
         const actions = el('div', { className: 'actions' });
         const tete = el('div', { className: 'ligne' }, el('span', { className: 'club', textContent: d.pour === MOI ? d.de : `Pour ${d.pour}` }), el('span', { textContent: quand(d.fait_le || d.cree_le) }));
-        actions.append(el('a', { className: 'bouton', href: KLEO + encodeURIComponent(d.uid_adherent), target: '_blank', rel: 'noopener noreferrer', textContent: 'Ouvrir la fiche' }));
+        const lien = KLEO + encodeURIComponent(d.uid_adherent);
+        actions.append(el('a', { className: 'bouton', href: lien, target: '_blank', rel: 'noopener noreferrer', textContent: 'Ouvrir la fiche' }), copierLien(lien));
         if (type === 'traiter') {
             // Pas de retour en arrière possible : deux appuis.
             actions.append(bouton("C'est fait", 'principal', async (b) => {
