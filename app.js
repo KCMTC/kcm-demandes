@@ -60,8 +60,35 @@
     }
 
     // ------------------------------------------------------------- demandes
+    // Tout le monde peut supprimer une demande, quel qu'en soit l'auteur.
+    function supprimer(d) {
+        return bouton('Supprimer', 'supprimer', async () => {
+            if (!confirm(`Supprimer la demande pour ${d.nom_adherent} ? Elle disparaîtra pour tout le monde, dans Kléo aussi.`)) return;
+            const r = await appeler('kleo_demande_maj', { p_id: d.id, p_action: 'annuler', p_par: prenom() });
+            await actualiser();
+            if (!r.ok) $('etat').textContent = `Non supprimée. ${r.erreur}`;
+        });
+    }
+
+    // Traitées : repliées, seul « Prévenir sur WhatsApp » reste visible ; on les déplie pour le reste.
+    const ouvertes = new Set();
+    function carteFaite(d, tete, actions) {
+        const t = `✅ C'est fait : ${d.nom_adherent} (${d.message})`;
+        const wa = d.pour === MOI && d.de !== 'EVER'
+            ? el('a', { className: 'bouton whatsapp', href: `https://wa.me/?text=${encodeURIComponent(t)}`, target: '_blank', rel: 'noopener noreferrer', textContent: 'Prévenir sur WhatsApp' })
+            : null;
+        const plis = el('details', { open: ouvertes.has(d.id) },
+            el('summary', {}, tete, el('div', { className: 'adherent', textContent: d.nom_adherent })),
+            el('div', { className: 'message', textContent: d.message }),
+            d.fait_par ? el('p', { className: 'aide', textContent: `Fait par ${d.fait_par}` }) : null,
+            actions);
+        plis.addEventListener('toggle', () => { if (plis.open) ouvertes.add(d.id); else ouvertes.delete(d.id); });
+        return el('article', { className: 'carte faite' }, plis, wa);
+    }
+
     function carte(d, type) {
         const actions = el('div', { className: 'actions' });
+        const tete = el('div', { className: 'ligne' }, el('span', { className: 'club', textContent: d.pour === MOI ? d.de : `Pour ${d.pour}` }), el('span', { textContent: quand(d.fait_le || d.cree_le) }));
         actions.append(el('a', { className: 'bouton', href: KLEO + encodeURIComponent(d.uid_adherent), target: '_blank', rel: 'noopener noreferrer', textContent: 'Ouvrir la fiche' }));
         if (type === 'traiter') {
             // Pas de retour en arrière possible : deux appuis.
@@ -75,15 +102,13 @@
                 await actualiser();
                 if (!r.ok) $('etat').textContent = `Non enregistré. ${r.erreur}`;
             }));
-        } else if (type === 'fait' && d.pour === MOI && d.de !== 'EVER') {
-            const t = `✅ C'est fait : ${d.nom_adherent} (${d.message})`;
-            actions.append(el('a', { className: 'bouton', href: `https://wa.me/?text=${encodeURIComponent(t)}`, target: '_blank', rel: 'noopener noreferrer', textContent: 'Prévenir sur WhatsApp' }));
         }
+        actions.append(supprimer(d));
+        if (type === 'fait') return carteFaite(d, tete, actions);
         return el('article', { className: 'carte' },
-            el('div', { className: 'ligne' }, el('span', { className: 'club', textContent: d.pour === MOI ? d.de : `Pour ${d.pour}` }), el('span', { textContent: quand(d.fait_le || d.cree_le) })),
+            tete,
             el('div', { className: 'adherent', textContent: d.nom_adherent }),
             el('div', { className: 'message', textContent: d.message }),
-            d.fait_le && d.fait_par ? el('p', { className: 'aide', textContent: `Fait par ${d.fait_par}` }) : null,
             actions);
     }
 
